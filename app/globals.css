@@ -2,26 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap');
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #FFD900;
+  --foreground: #0a0a0a;
+  --accent: #0a0a0a;
+  --surface-dark: #0a0a0a;
+  --text-on-yellow: #0a0a0a;
+  --text-muted-on-yellow: rgba(0,0,0,0.55);
+  --text-on-dark: #ffffff;
+  --text-muted-on-dark: rgba(255,255,255,0.55);
+  --border-on-yellow: rgba(0,0,0,0.12);
+  --border-on-dark: rgba(255,255,255,0.1);
+  /* "Test Söhne" → Plus Jakarta Sans as fallback */
+  --font-hero: 'Test Söhne', 'Söhne', 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-body: "DM Sans", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #FFD900;
+  color: #0a0a0a;
+  font-family: var(--font-body), sans-serif;
+  overflow-x: hidden;
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #FFD900;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.25);
+  border-radius: 2px;
+}
+
+/* selection */
+::selection {
+  background: rgba(0,0,0,0.2);
+  color: #0a0a0a;
+}
+
+/* ── Marquee ─────────────────────────────────────────────────── */
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+
+.marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 28s linear infinite;
+}
+
+.marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 32s linear infinite;
+}
+
+.marquee-track:hover,
+.marquee-track-reverse:hover {
+  animation-play-state: paused;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .section-padding {
+    @apply px-6 md:px-12 lg:px-24 py-24 md:py-32;
+  }
+
+  .section-padding-sm {
+    @apply px-6 md:px-12 lg:px-24 py-16 md:py-24;
   }
 }
