@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap');
-
 :root {
   --background: #FFD900;
   --foreground: #0a0a0a;
@@ -15,10 +13,7 @@
   --text-muted-on-dark: rgba(255,255,255,0.55);
   --border-on-yellow: rgba(0,0,0,0.12);
   --border-on-dark: rgba(255,255,255,0.1);
-  /* "Test Söhne" → Plus Jakarta Sans as fallback */
-  --font-hero: 'Test Söhne', 'Söhne', 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
-  --font-heading: "Space Grotesk", sans-serif;
-  --font-body: "DM Sans", sans-serif;
+  /* Font variables are set by next/font/local on <html> via layout.tsx */
 }
 
 * {

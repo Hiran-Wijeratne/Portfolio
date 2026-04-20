@@ -123,7 +123,7 @@ export default function About() {
               className="relative"
             >
               <img
-                src="/me.jpg"
+                src="/me.jpeg"
                 alt="Hiran Wijeratne"
                 className="w-full object-cover"
                 style={{

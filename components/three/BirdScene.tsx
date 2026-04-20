@@ -2,21 +2,22 @@
 
 import { useEffect, useRef, useState, useMemo, MutableRefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrthographicCamera } from "@react-three/drei";
+import { OrthographicCamera, Environment } from "@react-three/drei";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import BirdRig from "./BirdRig";
+// import BirdRig from "./BirdRig"; // temporarily disabled
+import PtakBird from "./PtakBird";
 import * as THREE from "three";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type BirdPhase = "flying" | "landing" | "perched" | "fleeing" | "gone";
+type BirdPhase = "idle" | "flying" | "landing" | "perched" | "fleeing" | "gone";
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * Math.max(0, Math.min(1, t));
 }
 
-// ── Beautiful Branch (TubeGeometry + organic curves) ─────────────
+// ── Procedural Branch (TubeGeometry + organic curves) ────────────
 
 function Branch({
   breaking,
@@ -32,77 +33,42 @@ function Branch({
   const groupRef = useRef<THREE.Group>(null);
 
   const mainCurve = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-4.2, -0.1,  0.06),
-    new THREE.Vector3(-2.6,  0.04, -0.04),
-    new THREE.Vector3(-1.1, -0.02,  0.03),
-    new THREE.Vector3( 0.4,  0.07, -0.02),
-    new THREE.Vector3( 1.8,  0.12,  0.04),
-    new THREE.Vector3( 3.2,  0.08, -0.03),
-    new THREE.Vector3( 4.0,  0.18,  0.0),
+    new THREE.Vector3(-4.2, -0.05,  0.0),
+    new THREE.Vector3(-2.6,  0.06, -0.03),
+    new THREE.Vector3(-1.1, -0.02,  0.02),
+    new THREE.Vector3( 0.4,  0.08, -0.02),
+    new THREE.Vector3( 1.8,  0.10,  0.03),
+    new THREE.Vector3( 3.2,  0.06, -0.02),
+    new THREE.Vector3( 4.2,  0.14,  0.0),
   ]), []);
 
   const upperCurve = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.5,  0.0,  0.0),
-    new THREE.Vector3(-0.2,  0.4,  0.05),
-    new THREE.Vector3( 0.3,  0.9, -0.02),
-    new THREE.Vector3( 0.7,  1.5,  0.04),
-    new THREE.Vector3( 0.9,  2.0,  0.0),
+    new THREE.Vector3( 0.0,  0.0,  0.0),
+    new THREE.Vector3( 0.2,  0.5,  0.04),
+    new THREE.Vector3( 0.5,  1.1, -0.02),
+    new THREE.Vector3( 0.7,  1.8,  0.03),
+    new THREE.Vector3( 0.8,  2.3,  0.0),
   ]), []);
 
   const lowerCurve = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 1.2,  0.0,  0.0),
-    new THREE.Vector3( 1.6, -0.35, 0.03),
-    new THREE.Vector3( 2.2, -0.75, -0.02),
-    new THREE.Vector3( 2.7, -1.1,  0.02),
+    new THREE.Vector3( 1.4,  0.0,  0.0),
+    new THREE.Vector3( 1.9, -0.4,  0.03),
+    new THREE.Vector3( 2.5, -0.9, -0.02),
+    new THREE.Vector3( 2.9, -1.3,  0.02),
   ]), []);
 
   const twigCurve = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.5,  0.0,  0.0),
-    new THREE.Vector3(-1.9,  0.3, -0.02),
-    new THREE.Vector3(-2.3,  0.55, 0.03),
+    new THREE.Vector3(-1.2,  0.0,  0.0),
+    new THREE.Vector3(-1.7,  0.35, -0.02),
+    new THREE.Vector3(-2.1,  0.65,  0.02),
+    new THREE.Vector3(-2.4,  0.85,  0.0),
   ]), []);
 
-  const barkMat = useMemo(() => new THREE.MeshPhysicalMaterial({
-    color: "#8B5E3C",
-    roughness: 0.91,
-    metalness: 0.01,
-    clearcoat: 0.05,
-    clearcoatRoughness: 1.0,
-  }), []);
-
-  const darkBarkMat = useMemo(() => new THREE.MeshPhysicalMaterial({
-    color: "#5c3318",
-    roughness: 0.96,
+  const branchMat = useMemo(() => new THREE.MeshStandardMaterial({
+    color: "#0d0d0d",
+    roughness: 0.82,
     metalness: 0.0,
   }), []);
-
-  const leafMat = useMemo(() => new THREE.MeshPhysicalMaterial({
-    color: "#2d7a25",
-    roughness: 0.75,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-    clearcoat: 0.1,
-    clearcoatRoughness: 0.8,
-  }), []);
-
-  const leafAltMat = useMemo(() => new THREE.MeshPhysicalMaterial({
-    color: "#3d9e30",
-    roughness: 0.72,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-  }), []);
-
-  const leafShape = useMemo(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0);
-    shape.bezierCurveTo(0.08, 0.06, 0.14, 0.16, 0.12, 0.3);
-    shape.bezierCurveTo(0.1, 0.42, 0.04, 0.52, 0, 0.56);
-    shape.bezierCurveTo(-0.04, 0.52, -0.1, 0.42, -0.12, 0.3);
-    shape.bezierCurveTo(-0.14, 0.16, -0.08, 0.06, 0, 0);
-    return new THREE.ShapeGeometry(shape, 16);
-  }, []);
-
-  const knotGeom = useMemo(() => new THREE.SphereGeometry(0.18, 16, 16), []);
 
   useEffect(() => {
     if (!groupRef.current) return;
@@ -133,69 +99,52 @@ function Branch({
     });
   }, [breaking]);
 
-  const leafPositions: [number, number, number, number, boolean][] = [
-    [-3.6, 0.28, 0.08,  0.3,  false],
-    [-2.8, 0.22, 0.10, -0.5,  true ],
-    [-1.4, 0.24, 0.06,  0.7,  false],
-    [-0.9, 0.26, 0.12, -0.2,  true ],
-    [ 0.2, 0.3,  0.08,  0.5,  false],
-    [ 1.4, 0.28, 0.10, -0.8,  true ],
-    [ 2.6, 0.25, 0.06,  0.4,  false],
-    [ 3.5, 0.22, 0.10, -0.3,  true ],
-    [-2.2, -0.18, 0.06, 0.6,  true ],
-    [ 0.8, -0.16, 0.08, -0.4, false],
-  ];
-
   return (
     <group ref={groupRef} position={[bX, bY, 0]}>
-
+      {/* Main branch */}
       <mesh castShadow receiveShadow>
-        <tubeGeometry args={[mainCurve, 80, 0.14, 16, false]} />
-        <primitive object={barkMat} attach="material" />
+        <tubeGeometry args={[mainCurve, 80, 0.36, 14, false]} />
+        <primitive object={branchMat} attach="material" />
+      </mesh>
+      {/* Smooth sphere caps seal both ends of the main branch */}
+      <mesh castShadow position={[-4.2, -0.05, 0.0]}>
+        <sphereGeometry args={[0.34, 12, 10]} />
+        <primitive object={branchMat} attach="material" />
+      </mesh>
+      <mesh castShadow position={[4.2, 0.14, 0.0]}>
+        <sphereGeometry args={[0.34, 12, 10]} />
+        <primitive object={branchMat} attach="material" />
       </mesh>
 
-      <group position={[-0.5, 0, 0]}>
-        <mesh castShadow>
-          <tubeGeometry args={[upperCurve, 40, 0.065, 12, false]} />
-          <primitive object={barkMat} attach="material" />
-        </mesh>
-      </group>
-
-      <group position={[1.2, 0, 0]}>
-        <mesh castShadow>
-          <tubeGeometry args={[lowerCurve, 30, 0.052, 10, false]} />
-          <primitive object={darkBarkMat} attach="material" />
-        </mesh>
-      </group>
-
-      <group position={[-1.5, 0, 0]}>
-        <mesh castShadow>
-          <tubeGeometry args={[twigCurve, 20, 0.028, 8, false]} />
-          <primitive object={darkBarkMat} attach="material" />
-        </mesh>
-      </group>
-
-      <mesh position={[3.9, 0.14, 0.0]} castShadow>
-        <primitive object={knotGeom} attach="geometry" />
-        <primitive object={darkBarkMat} attach="material" />
+      {/* Upper sub-branch — originates from main trunk */}
+      <mesh castShadow>
+        <tubeGeometry args={[upperCurve, 30, 0.17, 10, false]} />
+        <primitive object={branchMat} attach="material" />
       </mesh>
-      <mesh position={[-4.0, -0.08, 0.06]} castShadow>
-        <sphereGeometry args={[0.2, 14, 14]} />
-        <primitive object={darkBarkMat} attach="material" />
+      <mesh castShadow position={[0.8, 2.3, 0.0]}>
+        <sphereGeometry args={[0.14, 10, 8]} />
+        <primitive object={branchMat} attach="material" />
       </mesh>
 
-      {leafPositions.map(([x, y, z, rotZ, alt], i) => (
-        <mesh
-          key={i}
-          position={[x, y, z]}
-          rotation={[0.15 + (i % 3) * 0.1, (i * 0.7) % (Math.PI * 2), rotZ]}
-          castShadow
-        >
-          <primitive object={leafShape} attach="geometry" />
-          <primitive object={alt ? leafAltMat : leafMat} attach="material" />
-        </mesh>
-      ))}
+      {/* Lower sub-branch */}
+      <mesh castShadow>
+        <tubeGeometry args={[lowerCurve, 24, 0.14, 10, false]} />
+        <primitive object={branchMat} attach="material" />
+      </mesh>
+      <mesh castShadow position={[2.9, -1.3, 0.02]}>
+        <sphereGeometry args={[0.11, 10, 8]} />
+        <primitive object={branchMat} attach="material" />
+      </mesh>
 
+      {/* Small twig */}
+      <mesh castShadow>
+        <tubeGeometry args={[twigCurve, 18, 0.08, 8, false]} />
+        <primitive object={branchMat} attach="material" />
+      </mesh>
+      <mesh castShadow position={[-2.4, 0.85, 0.0]}>
+        <sphereGeometry args={[0.07, 8, 6]} />
+        <primitive object={branchMat} attach="material" />
+      </mesh>
     </group>
   );
 }
@@ -211,9 +160,11 @@ interface PosTarget {
 function BirdActor({
   posRef,
   phase,
+  legTuckedRef,
 }: {
   posRef: MutableRefObject<PosTarget>;
   phase: BirdPhase;
+  legTuckedRef: MutableRefObject<number>;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -236,8 +187,8 @@ function BirdActor({
       tx += (Math.sin(t * 0.41) * 0.30 + Math.sin(t * 1.07) * 0.10) * strength;
       ty += (Math.cos(t * 0.37) * 0.22 + Math.cos(t * 0.83) * 0.09) * strength;
 
-      // Banking — tilt into lateral drift so it reads like a real turn
-      const bank = (Math.sin(t * 0.41) * 0.13 + Math.sin(t * 0.79) * 0.05) * strength;
+      // Banking removed — Z tilt caused unwanted roll; X pitch handles forward lean
+      const bank = 0;
 
       // Pitch — nose rises/dips gently, like riding thermals
       const pitch = (Math.sin(t * 0.53) * 0.07 + Math.sin(t * 1.21) * 0.03) * strength;
@@ -264,14 +215,74 @@ function BirdActor({
     const lf = phase === "fleeing" ? 0.04 : 0.07;
     groupRef.current.position.x += (tx - groupRef.current.position.x) * lf;
     groupRef.current.position.y += (ty - groupRef.current.position.y) * lf;
+
+    // legTuckedRef is driven by the scroll handler — no override needed here
   });
 
   if (phase === "gone") return null;
 
   return (
     <group ref={groupRef} position={[posRef.current.x, posRef.current.y, 0]}>
-      <BirdRig />
+      <PtakBird phase={phase} legTuckedRef={legTuckedRef} />
     </group>
+  );
+}
+
+// ── Ground shadow (gradient blob that follows the bird) ───────
+
+function GroundShadow({ posRef, floorY, phase }: {
+  posRef: MutableRefObject<PosTarget>;
+  floorY: number;
+  phase: BirdPhase;
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width  = 256;
+    canvas.height = 64;
+    const ctx  = canvas.getContext("2d")!;
+    // Wide flat ellipse gradient — mimics floor shadow viewed from front
+    const grad = ctx.createRadialGradient(128, 32, 0, 128, 32, 118);
+    grad.addColorStop(0,    "rgba(0,0,0,1.0)");
+    grad.addColorStop(0.45, "rgba(0,0,0,0.55)");
+    grad.addColorStop(1,    "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.scale(1, 0.25); // squish into flat oval
+    ctx.arc(128, 128, 118, 0, Math.PI * 2);
+    ctx.fill();
+    return new THREE.CanvasTexture(canvas);
+  }, []);
+
+  useFrame(() => {
+    if (!meshRef.current) return;
+    const mat = meshRef.current.material as THREE.MeshBasicMaterial;
+    if (phase === "gone") { meshRef.current.visible = false; mat.opacity = 0; return; }
+    if (phase !== "idle") {
+      // Shrink and fade gradually as bird flies — gone by ~50% of hero scroll
+      const scrollFade = Math.max(0, 1 - window.scrollY / (window.innerHeight * 0.5));
+      mat.opacity = scrollFade;
+      // Scale contracts from 1 → 0 as it fades so it visually shrinks away
+      meshRef.current.scale.x = 0.3 + scrollFade * 0.7;
+      meshRef.current.scale.y = 0.3 + scrollFade * 0.7;
+      meshRef.current.visible = scrollFade > 0.01;
+      return;
+    }
+    // Idle: track bird X so shadow sits directly below, fade based on jump height
+    meshRef.current.position.x = posRef.current.x;
+    meshRef.current.scale.set(1, 1, 1);
+    const height = Math.max(0, posRef.current.y - floorY);
+    const fade = Math.max(0, 1 - height / 1.5);
+    mat.opacity = fade;
+    meshRef.current.visible = fade > 0.01;
+  });
+
+  return (
+    // Flat oval right at the bird's feet — faces camera, very short height
+    <mesh ref={meshRef} position={[0, floorY - 0.15, 1]}>
+      <planeGeometry args={[6.5, 0.85]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} />
+    </mesh>
   );
 }
 
@@ -284,7 +295,9 @@ function SceneContents({
   branchBreaking,
   branchGone,
   branchPos,
+  floorY,
   setBranchGone,
+  legTuckedRef,
 }: {
   posRef: MutableRefObject<PosTarget>;
   birdPhase: BirdPhase;
@@ -292,35 +305,56 @@ function SceneContents({
   branchBreaking: boolean;
   branchGone: boolean;
   branchPos: { x: number; y: number };
+  floorY: number;
   setBranchGone: (v: boolean) => void;
+  legTuckedRef: MutableRefObject<number>;
 }) {
   return (
     <>
       <OrthographicCamera makeDefault zoom={80} position={[0, 0, 100]} near={0.1} far={1000} />
+      {/* HDR env — drives all PBR reflections on eyes, beak, clearcoat */}
+      <Environment preset="sunset" />
 
-      {/* Key — warm golden sun from upper-right */}
-      <directionalLight position={[8, 18, 10]} intensity={4.5} color="#fff5d0" castShadow
+      {/* Hero key — strong golden sun, 45° above front-right */}
+      <directionalLight position={[6, 14, 10]} intensity={8.0} color="#ffe8a0" castShadow
         shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
-      {/* Fill — soft cool sky from the left */}
-      <directionalLight position={[-10, 8, 6]} intensity={1.6} color="#c8ddff" />
-      {/* Rim — deep amber backlight for separation */}
-      <directionalLight position={[0, -6, -8]} intensity={2.2} color="#ff9f30" />
-      {/* Ground bounce — warm underlight */}
-      <directionalLight position={[0, -12, 4]} intensity={0.9} color="#ffd060" />
-      {/* Ambient — keeps shadow areas from going pure black */}
-      <ambientLight intensity={0.45} color="#ffe8b0" />
-      {/* Hemisphere — sky/ground gradient */}
-      <hemisphereLight color="#ffe4a0" groundColor="#3a1a00" intensity={1.1} />
+      {/* Sky fill — cool blue from upper-left, ~35% of key */}
+      <directionalLight position={[-10, 10, 5]} intensity={2.8} color="#a8c8ff" />
+      {/* Rim — warm backlight from upper-rear, carves silhouette */}
+      <directionalLight position={[0, 10, -10]} intensity={3.5} color="#ffd580" />
+      {/* Top dome — soft white from directly above, simulates open sky */}
+      <directionalLight position={[0, 20, 0]} intensity={1.5} color="#e8f2ff" />
+      {/* Ambient — prevents absolute-black shadows */}
+      <ambientLight intensity={0.4} color="#d8e8ff" />
 
-      <BirdActor posRef={posRef} phase={birdPhase} />
+      <GroundShadow posRef={posRef} floorY={floorY} phase={birdPhase} />
+      <BirdActor posRef={posRef} phase={birdPhase} legTuckedRef={legTuckedRef} />
 
       {showBranch && !branchGone && (
-        <Branch
-          breaking={branchBreaking}
-          bX={branchPos.x}
-          bY={branchPos.y}
-          onDone={() => setBranchGone(true)}
-        />
+        <>
+          {/* Cool overhead key — gives the branch depth and a clean highlight */}
+          <pointLight
+            position={[branchPos.x, branchPos.y + 5, 4]}
+            intensity={18}
+            color="#dce8ff"
+            distance={14}
+            decay={2}
+          />
+          {/* Brand-yellow accent from front-right — ties branch into the UI palette */}
+          <pointLight
+            position={[branchPos.x + 3, branchPos.y + 1, 5]}
+            intensity={8}
+            color="#FFD900"
+            distance={10}
+            decay={2}
+          />
+          <Branch
+            breaking={branchBreaking}
+            bX={branchPos.x}
+            bY={branchPos.y}
+            onDone={() => setBranchGone(true)}
+          />
+        </>
       )}
     </>
   );
@@ -329,16 +363,17 @@ function SceneContents({
 // ── Main BirdScene ────────────────────────────────────────────
 
 export default function BirdScene() {
-  const posRef = useRef<PosTarget>({ x: 0, y: 0, rotZ: 0, rotX: 0, rotY: 0, scale: 1.0 });
+  const posRef       = useRef<PosTarget>({ x: 0, y: 0, rotZ: 0, rotX: 0, rotY: 0, scale: 1.0 });
+  const legTuckedRef = useRef(0); // 0 = straight, 1 = fully tucked
 
   const [branchPos] = useState<{ x: number; y: number }>(() => {
     if (typeof window === "undefined") return { x: 10, y: -4 };
     const hw = window.innerWidth  / 160;
     const hh = window.innerHeight / 160;
     posRef.current.x    = -hw * 0.72;
-    posRef.current.y    = -1.4;
-    posRef.current.rotY =  Math.PI / 2; // side profile, beak faces right
-    posRef.current.rotX = -0.10;
+    posRef.current.y    = -1.4; // overwritten by DOM measurement in timer
+    posRef.current.rotY =  Math.PI / 2; // face camera (+Z)
+    posRef.current.rotX = 0;
     return {
       // True bottom-right corner
       x: Math.min(hw * 0.72, 9.5),
@@ -346,8 +381,9 @@ export default function BirdScene() {
     };
   });
 
-  const [birdPhase, setBirdPhase]           = useState<BirdPhase>("flying");
-  const birdPhaseRef                        = useRef<BirdPhase>("flying");
+  const [floorY, setFloorY]                 = useState<number>(-3);
+  const [birdPhase, setBirdPhase]           = useState<BirdPhase>("idle");
+  const birdPhaseRef                        = useRef<BirdPhase>("idle");
   const showBranchRef                       = useRef(false);
   const [showBranch, setShowBranch]         = useState(false);
   const [branchBreaking, setBranchBreaking] = useState(false);
@@ -366,19 +402,21 @@ export default function BirdScene() {
     const hh = window.innerHeight / 160;
     const { x: bX, y: bY } = branchPos;
 
-    const heroStartX = -hw * 0.72;
-    const heroEndX   = 0;
-    const heroStartY = -1.4;
-    const heroEndY   = -1.4;
+    let heroStartX = -hw * 0.72;
+    let heroEndX   = 0;
+    // Will be set from DOM measurement inside the timer; -2.5 is a safe fallback
+    let heroStartY = -2.5;
+    let heroEndY   = -2.5;
 
     // HERO_END: scrollY when the hero pin finishes (Hero.tsx uses end="+=250%")
     const HERO_END = vh * 2.5;
 
-    let LAND_START  = HERO_END;
-    let LAND_END    = HERO_END + vh;
-    let BREAK_START = LAND_END + vh * 0.65;
+    let LAND_START   = HERO_END;
+    let LAND_END     = HERO_END + vh;
+    let BRANCH_SHOW  = HERO_END + vh * 1.5; // overwritten after DOM measurement
+    let BREAK_START  = LAND_END + vh * 0.65;
     let ABOUT_BOTTOM = LAND_END + vh * 2;
-    let breakFired  = false;
+    let breakFired   = false;
 
     // Flee animation — separated so onScroll closure can call it
     const triggerFlee = () => {
@@ -409,38 +447,66 @@ export default function BirdScene() {
     const onScroll = () => {
       const sy = window.scrollY;
 
-      // ── Hero phase: bird flies left → right as hero text slides ──
+      // ── Hero phase ────────────────────────────────────────────────
       if (sy <= HERO_END) {
         if (birdGoneRef.current) return;
         const p = sy / HERO_END;
-        posRef.current.x    = lerp(heroStartX, heroEndX, p);
-        posRef.current.y    = heroStartY + Math.sin(p * Math.PI) * 0.35;
-        posRef.current.rotZ = lerp(0.06, -0.04, p);
-        posRef.current.rotY = Math.PI / 2;
-        setPhase("flying");
+
+        if (sy < 30) {
+          // Standing idle on the ground
+          posRef.current.x    = heroStartX;
+          posRef.current.y    = heroStartY;
+          posRef.current.rotZ = 0;
+          posRef.current.rotX = 0;
+          posRef.current.rotY = Math.PI / 2;
+          posRef.current.scale = 1.0;
+          legTuckedRef.current = 0;
+          setPhase("idle");
+        } else {
+          // Flying right — rotation snaps to side-on quickly (looks mid-flight from start)
+          const rotP = Math.min(p * 7, 1); // full rotation in first ~14% of scroll
+          // X moves slowly — bird drifts right rather than rushing
+          posRef.current.x    = lerp(heroStartX, heroEndX, p * 0.4);
+          posRef.current.y    = heroStartY + Math.sin(p * Math.PI) * 0.8;
+          posRef.current.rotZ = -0.14;
+          posRef.current.rotX = 0;
+          posRef.current.rotY = lerp(Math.PI / 2, Math.PI, rotP);
+          posRef.current.scale = 1.0;
+          legTuckedRef.current = rotP; // tuck in as bird turns
+          setPhase("flying");
+        }
         return;
+      }
+
+      // ── Branch visibility — appears when scrolling down past threshold,
+      //    disappears again if user scrolls back up before it breaks ────
+      if (!breakFired) {
+        if (!showBranchRef.current && sy >= BRANCH_SHOW) {
+          showBranchRef.current = true;
+          setShowBranch(true);
+        } else if (showBranchRef.current && sy < BRANCH_SHOW) {
+          showBranchRef.current = false;
+          setShowBranch(false);
+        }
       }
 
       // ── Landing phase: bird descends to branch ────────────────────
       if (sy <= LAND_END) {
         if (birdGoneRef.current) return;
 
-        if (!showBranchRef.current) {
-          showBranchRef.current = true;
-          setShowBranch(true);
-        }
-
         const raw = (sy - LAND_START) / Math.max(1, LAND_END - LAND_START);
         const p   = Math.max(0, Math.min(1, raw));
         // ease-in-out so descent feels weighted
         const ep  = p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
 
-        posRef.current.x     = lerp(heroEndX, bX - 1.4, ep);
-        posRef.current.y     = lerp(heroEndY, bY + 0.42, ep);
-        posRef.current.rotZ  = lerp(0, -0.14, Math.sin(p * Math.PI));
-        posRef.current.rotY  = lerp(Math.PI / 2, 0, ep); // side → front
+        posRef.current.x     = lerp(heroEndX, bX - 2.4, ep);
+        posRef.current.y     = lerp(heroEndY, bY + 0.18, ep); // sit on branch
+        posRef.current.rotZ  = lerp(0, -0.10, Math.sin(p * Math.PI));
+        posRef.current.rotX  = 0;
+        posRef.current.rotY  = lerp(Math.PI / 2, 0, ep);
         posRef.current.scale = lerp(1.0, 0.92, p);
-        // Perched only in final 8% — bird settles exactly when about is fully in view
+        // Legs start tucked, unfold as bird settles onto branch
+        legTuckedRef.current = Math.max(0, 1 - ep * 1.4);
         setPhase(p < 0.92 ? "landing" : "perched");
         return;
       }
@@ -448,11 +514,13 @@ export default function BirdScene() {
       // ── Perched: fully on the branch ─────────────────────────────
       if (sy < BREAK_START) {
         if (birdGoneRef.current) return;
-        posRef.current.x     = bX - 1.4;
-        posRef.current.y     = bY + 0.42;
+        posRef.current.x     = bX - 2.4;
+        posRef.current.y     = bY + 0.18;
+        posRef.current.rotX  = 0;
         posRef.current.rotY  = 0;
         posRef.current.rotZ  = 0;
         posRef.current.scale = 0.92;
+        legTuckedRef.current = 0;
         setPhase("perched");
         return;
       }
@@ -471,17 +539,49 @@ export default function BirdScene() {
     const timer = setTimeout(() => {
       ScrollTrigger.refresh();
 
+      // Align bird with the visual bottom of the hero h1.
+      // rect.bottom overshoots the cap-height bottom by ~20% of font-size because
+      // lineHeight:1.0 reserves descender space even for uppercase-only text.
+      const heroH1 = document.querySelector<HTMLElement>("#hero h1");
+      if (heroH1) {
+        // Insert a zero-height inline-block at the baseline — its bottom edge
+        // lands exactly on the text baseline, which is the visual bottom of
+        // uppercase glyphs (no descenders to account for).
+        const marker = document.createElement("span");
+        marker.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline;overflow:hidden;";
+        heroH1.appendChild(marker);
+        const baselineY = marker.getBoundingClientRect().bottom;
+        heroH1.removeChild(marker);
+
+        const textBottomY = -(baselineY - vh / 2) / 80 - 0.4;
+        heroStartY = textBottomY;
+        heroEndY   = textBottomY;
+        posRef.current.y = textBottomY;
+        setFloorY(textBottomY);
+      }
+
+      // X: bird starts at the "E" in BEYOND, flies to the right portion on scroll
+      const eMark = document.querySelector<HTMLElement>("#hero-e-mark");
+      if (eMark) {
+        const eRect = eMark.getBoundingClientRect();
+        const eWorldX = ((eRect.left + eRect.right) / 2 - window.innerWidth / 2) / 80;
+        heroStartX = eWorldX;
+        heroEndX   = hw * 0.55;          // fly to right side of screen
+        posRef.current.x = eWorldX;
+      }
+
       const aboutEl = document.getElementById("about");
       if (aboutEl) {
         const aboutDocTop = window.scrollY + aboutEl.getBoundingClientRect().top;
-        LAND_START  = aboutDocTop - vh * 0.80; // descent begins as about enters viewport
-        LAND_END    = aboutDocTop - vh * 0.15; // perched well before section fully in view
+        LAND_START  = aboutDocTop - vh * 1.10; // descent begins early — slow approach
+        LAND_END    = aboutDocTop + vh * 0.10; // bird fully perched once about is well in view
+        BRANCH_SHOW = aboutDocTop - vh * 0.45; // branch appears once title is in view
 
-        // Break as soon as the h2 title's top edge reaches the viewport top
+        // Break exactly when the h2 title's top edge scrolls to the viewport top
         const h2 = aboutEl.querySelector("h2") as HTMLElement | null;
         BREAK_START = h2
           ? aboutDocTop + h2.offsetTop
-          : aboutDocTop + vh * 0.15;
+          : aboutDocTop + vh * 0.05;
 
         // Force bird gone once the last content of the about section leaves the screen
         ABOUT_BOTTOM = aboutDocTop + aboutEl.offsetHeight;
@@ -499,7 +599,7 @@ export default function BirdScene() {
 
   return (
     <div className="fixed inset-0 z-10 pointer-events-none">
-      <Canvas shadows>
+      <Canvas shadows style={{ pointerEvents: "none" }}>
         <SceneContents
           posRef={posRef}
           birdPhase={birdPhase}
@@ -507,7 +607,9 @@ export default function BirdScene() {
           branchBreaking={branchBreaking}
           branchGone={branchGone}
           branchPos={branchPos}
+          floorY={floorY}
           setBranchGone={setBranchGone}
+          legTuckedRef={legTuckedRef}
         />
       </Canvas>
     </div>

@@ -53,7 +53,7 @@ export default function Hero() {
       {/* Content block — translated left by GSAP as user scrolls down */}
       <div
         ref={hScrollRef}
-        className="relative z-20 px-6 md:px-12 lg:px-24"
+        className="relative z-20 px-6 md:px-12 lg:px-24 pt-10"
         style={{ willChange: "transform" }}
       >
         {/* Name + role — visible on page load */}
@@ -61,17 +61,29 @@ export default function Hero() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.8, ease: "easeOut" }}
-          className="flex flex-col items-start gap-1 mb-6"
+          className="flex flex-col items-start gap-2 mb-8"
         >
           <p
-            className="font-heading font-semibold tracking-[0.25em] uppercase"
-            style={{ fontSize: "1rem", color: "#0a0a0a" }}
+            style={{
+              fontFamily: "var(--font-body)",
+              fontWeight: 700,
+              fontSize: "clamp(1rem, 1.6vw, 1.4rem)",
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: "#0a0a0a",
+            }}
           >
             Hiran Wijeratne
           </p>
           <p
-            className="font-heading font-medium"
-            style={{ fontSize: "1.125rem", color: "rgba(0,0,0,0.55)" }}
+            style={{
+              fontFamily: "var(--font-body)",
+              fontWeight: 400,
+              fontSize: "clamp(1rem, 1.6vw, 1.4rem)",
+              letterSpacing: "0.05em",
+              textTransform: "uppercase",
+              color: "rgba(0,0,0,0.5)",
+            }}
           >
             Software Engineer
           </p>
@@ -87,7 +99,7 @@ export default function Hero() {
           style={{
             fontFamily: "var(--font-hero)",
             fontWeight: 900,
-            fontSize: "clamp(5.5rem, 20vw, 260px)",
+            fontSize: "clamp(6rem, 26vw, 305px)",
             lineHeight: 1.0,
             letterSpacing: "0.02em",
             textTransform: "uppercase",
@@ -95,7 +107,7 @@ export default function Hero() {
             whiteSpace: "nowrap",
           }}
         >
-          Beyond The Sky
+          Be<span id="hero-e-mark">y</span>ond The Sky
         </h1>
 
         {/* Download CV */}

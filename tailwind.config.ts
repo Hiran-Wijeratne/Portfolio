@@ -10,9 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        hero: ["var(--font-hero)", "sans-serif"],
-        heading: ["var(--font-heading)", "sans-serif"],
-        body: ["var(--font-body)", "sans-serif"],
+        hero:    ["var(--font-hero)", "sans-serif"],  // Test Söhne Dreiviertelfett
+        heading: ["var(--font-hero)", "sans-serif"],  // Test Söhne for subheadings/taglines
+        body:    ["var(--font-body)", "sans-serif"],  // Neue Montreal for content
       },
       colors: {
         yellow: { brand: "#FFD900" },
