@@ -465,8 +465,8 @@ export default function BirdScene() {
         } else {
           // Flying right — rotation snaps to side-on quickly (looks mid-flight from start)
           const rotP = Math.min(p * 7, 1); // full rotation in first ~14% of scroll
-          // X moves slowly — bird drifts right rather than rushing
-          posRef.current.x    = lerp(heroStartX, heroEndX, p * 0.4);
+          // Ease-in cubic — bird lingers left then gradually drifts to right
+          posRef.current.x    = lerp(heroStartX, heroEndX, p * p * p);
           posRef.current.y    = heroStartY + Math.sin(p * Math.PI) * 0.8;
           posRef.current.rotZ = -0.14;
           posRef.current.rotX = 0;
@@ -499,11 +499,11 @@ export default function BirdScene() {
         // ease-in-out so descent feels weighted
         const ep  = p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
 
-        posRef.current.x     = lerp(heroEndX, bX - 2.4, ep);
+        posRef.current.x     = lerp(heroEndX, bX - 2.4, p * p * p); // ease-in cubic — slow leftward drift
         posRef.current.y     = lerp(heroEndY, bY + 0.18, ep); // sit on branch
         posRef.current.rotZ  = lerp(0, -0.10, Math.sin(p * Math.PI));
         posRef.current.rotX  = 0;
-        posRef.current.rotY  = lerp(Math.PI / 2, 0, ep);
+        posRef.current.rotY  = lerp(Math.PI, 0, ep);
         posRef.current.scale = lerp(1.0, 0.92, p);
         // Legs start tucked, unfold as bird settles onto branch
         legTuckedRef.current = Math.max(0, 1 - ep * 1.4);
@@ -566,7 +566,8 @@ export default function BirdScene() {
         const eRect = eMark.getBoundingClientRect();
         const eWorldX = ((eRect.left + eRect.right) / 2 - window.innerWidth / 2) / 80;
         heroStartX = eWorldX;
-        heroEndX   = hw * 0.55;          // fly to right side of screen
+        heroEndX   = hw * 0.55;
+        heroEndY   = heroStartY; // vertical arc: sin(π)=0, returns to baseline
         posRef.current.x = eWorldX;
       }
 

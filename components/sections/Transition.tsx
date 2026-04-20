@@ -6,96 +6,49 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Wing polygon — 12 points, origin at bottom-right, spreads up-left like an outstretched wing
+const WING_FOLDED =
+  "polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%)";
+
+const WING_SPREAD =
+  "polygon(100% 100%, 100% 72%, 93% 48%, 80% 22%, 63% 6%, 40% -2%, 15% 2%, -8% 14%, -8% 34%, 10% 48%, 38% 60%, 68% 75%)";
+
 export default function Transition() {
   const sectionRef = useRef<HTMLElement>(null);
-  const lineRef    = useRef<HTMLDivElement>(null);
-  const headRef    = useRef<HTMLHeadingElement>(null);
-  const subRef     = useRef<HTMLParagraphElement>(null);
+  const wingRef    = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section) return;
+    const wing    = wingRef.current;
+    const content = contentRef.current;
+    if (!section || !wing || !content) return;
 
-    // ── Wipe-in: section rises from below over the sticky Services panel ──
-    // clip-path goes from "nothing visible" to "fully revealed", bottom-first,
-    // so the panel appears to slide up from the bottom edge — GTA VI style.
-    gsap.fromTo(
-      section,
-      { clipPath: "inset(100% 0 0 0)" },
-      {
-        clipPath: "inset(0% 0 0 0)",
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top bottom",   // starts when section enters viewport from below
-          end:   "top top",      // completes when section top reaches viewport top
-          scrub: 0.8,
-        },
-      }
-    );
-
-    // ── Pin at top — hold for 80 % of a viewport so the panel has stage time ──
-    ScrollTrigger.create({
-      trigger: section,
-      start:   "top top",
-      end:     "+=80%",
-      pin:     true,
-      pinSpacing: true,
-      anticipatePin: 1,
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "+=160%",
+        pin: true,
+        scrub: 1.2,
+        anticipatePin: 1,
+      },
     });
 
-    // ── Content stagger — fires once the panel is fully covering the screen ──
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        lineRef.current,
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          duration: 1.0,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-      gsap.fromTo(
-        headRef.current,
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1.1,
-          ease: "power3.out",
-          delay: 0.1,
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-      gsap.fromTo(
-        subRef.current,
-        { y: 30, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.9,
-          ease: "power3.out",
-          delay: 0.35,
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-    }, section);
+    // Wing sweeps across the yellow section
+    tl.fromTo(wing,
+      { clipPath: WING_FOLDED },
+      { clipPath: WING_SPREAD, ease: "power2.inOut", duration: 1 }
+    );
+
+    // Content fades in once wing has mostly covered the screen (at 80% of sweep)
+    tl.fromTo(content,
+      { opacity: 0, y: 30 },
+      { opacity: 1, y: 0, ease: "power2.out", duration: 0.4 },
+      0.65 // starts at 65% through the timeline
+    );
 
     return () => {
-      ctx.revert();
       ScrollTrigger.getAll().forEach(t => {
         if (t.trigger === section) t.kill();
       });
@@ -104,55 +57,49 @@ export default function Transition() {
 
   return (
     <section
-      id="transition"
       ref={sectionRef}
-      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
-      style={{ background: "#0a0a0a", zIndex: 2 }}
+      id="transition"
+      className="relative min-h-screen overflow-hidden"
+      style={{ background: "#FFD900" }}
     >
-      {/* Subtle grid texture */}
+      {/* Wing overlay — dark bird wing sweeping from bottom-right */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        ref={wingRef}
+        className="absolute inset-0"
         style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,217,0,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,217,0,0.03) 1px, transparent 1px)",
-          backgroundSize: "80px 80px",
+          background: "#0a0a0a",
+          clipPath: WING_FOLDED,
+          willChange: "clip-path",
         }}
-      />
-
-      {/* Corner labels — cinematic feel */}
-      <span
-        className="absolute top-8 left-8 font-heading text-xs tracking-[0.3em] uppercase"
-        style={{ color: "rgba(255,255,255,0.2)" }}
       >
-        Portfolio · {new Date().getFullYear()}
-      </span>
-      <span
-        className="absolute top-8 right-8 font-heading text-xs tracking-[0.3em] uppercase"
-        style={{ color: "rgba(255,255,255,0.2)" }}
-      >
-        Hiran Wijeratne
-      </span>
-
-      {/* Main content */}
-      <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
-
-        {/* Horizontal rule — animates in first */}
+        {/* Subtle feather texture lines */}
         <div
-          ref={lineRef}
-          className="mx-auto mb-10 origin-left"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            width: "clamp(60px, 8vw, 120px)",
-            height: "2px",
-            background: "#FFD900",
-            transformOrigin: "left center",
+            backgroundImage: [
+              "linear-gradient(128deg, transparent 48%, rgba(255,217,0,0.03) 49%, rgba(255,217,0,0.03) 50%, transparent 51%)",
+              "linear-gradient(118deg, transparent 38%, rgba(255,217,0,0.025) 39%, rgba(255,217,0,0.025) 40%, transparent 41%)",
+              "linear-gradient(108deg, transparent 28%, rgba(255,217,0,0.02) 29%, rgba(255,217,0,0.02) 30%, transparent 31%)",
+            ].join(", "),
           }}
         />
+      </div>
 
+      {/* Content — fades in once the wing has covered the screen */}
+      <div
+        ref={contentRef}
+        className="absolute inset-0 flex flex-col items-center justify-center z-10 opacity-0"
+      >
+        <p
+          className="font-heading text-xs tracking-[0.3em] uppercase mb-6"
+          style={{ color: "rgba(255,217,0,0.45)" }}
+        >
+          Portfolio · {new Date().getFullYear()}
+        </p>
         <h2
-          ref={headRef}
-          className="font-hero leading-none uppercase"
+          className="font-hero leading-none uppercase text-center"
           style={{
-            fontSize: "clamp(3.5rem, 10vw, 10rem)",
+            fontSize: "clamp(3rem, 9vw, 9rem)",
             letterSpacing: "0.02em",
             color: "#ffffff",
           }}
@@ -160,23 +107,13 @@ export default function Transition() {
           BIRDIE FLIES<br />
           <span style={{ color: "#FFD900" }}>HIGHER.</span>
         </h2>
-
         <p
-          ref={subRef}
-          className="mt-8 font-body text-sm md:text-base max-w-md mx-auto leading-relaxed"
-          style={{ color: "rgba(255,255,255,0.4)" }}
+          className="mt-6 font-body text-sm max-w-sm text-center leading-relaxed"
+          style={{ color: "rgba(255,255,255,0.35)" }}
         >
           So do the experiences I build — smooth, modern, and alive.
         </p>
       </div>
-
-      {/* Bottom fade into next section */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-40 pointer-events-none"
-        style={{
-          background: "linear-gradient(to bottom, transparent, #0a0a0a)",
-        }}
-      />
     </section>
   );
 }
