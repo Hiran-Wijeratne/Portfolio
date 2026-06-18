@@ -10,9 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        hero:    ["var(--font-hero)", "sans-serif"],  // Test Söhne Dreiviertelfett
-        heading: ["var(--font-hero)", "sans-serif"],  // Test Söhne for subheadings/taglines
-        body:    ["var(--font-body)", "sans-serif"],  // Neue Montreal for content
+        hero:    ["var(--font-hero)", "sans-serif"],  // Termina Heavy — display only
+        heading: ["var(--font-body)", "sans-serif"],  // Neue Haas Grotesk — headings/labels
+        body:    ["var(--font-body)", "sans-serif"],  // Neue Haas Grotesk — body text
       },
       colors: {
         yellow: { brand: "#FFD900" },

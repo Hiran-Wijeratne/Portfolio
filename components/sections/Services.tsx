@@ -2,54 +2,13 @@
 
 import { useRef, useState, useEffect } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
+import { siteConfig } from "@/content.config";
 
-const services = [
-  {
-    id: "frontend",
-    title: "Front-End Development",
-    description:
-      "Modern, responsive interfaces with clean layouts, smooth interactions, and a strong focus on user experience.",
-    image: "/services/frontend.jpg",
-  },
-  {
-    id: "software",
-    title: "Software Development",
-    description:
-      "Full-stack applications built with robust APIs, solid architecture, and seamless integration across platforms.",
-    image: "/services/software.jpg",
-  },
-  {
-    id: "ai",
-    title: "AI & Agent Integration",
-    description:
-      "Intelligent conversational tools woven into real products to enhance automation, support, and engagement.",
-    image: "/services/ai.jpg",
-  },
-  {
-    id: "data",
-    title: "Data & Automation",
-    description:
-      "Raw data transformed into insight through cleaning, visualization, and automated reporting workflows.",
-    image: "/services/data.jpg",
-  },
-];
+const { services: servicesConfig } = siteConfig;
+const services = servicesConfig.items;
+const marqueeItems = [...servicesConfig.marqueeItems, ...servicesConfig.marqueeItems];
 
-const abilities = [
-  "Front-End Development",
-  "UI Animation",
-  "Creative Engineering",
-  "Full-Stack Apps",
-  "API Development",
-  "AI Integration",
-  "Data Analysis",
-  "Cloud Deployment",
-  "RAG Pipelines",
-  "RPA Automation",
-];
-
-const marqueeItems = [...abilities, ...abilities];
-
-const FLUID_FONT = "calc(38px + 42 * ((100vw - 380px) / 1540))";
+const FLUID_FONT = "clamp(2.375rem, 4.4vw, 63px)";
 
 function useIsDesktop() {
   const [isDesktop, setIsDesktop] = useState(false);
@@ -93,19 +52,9 @@ function ServiceRow({
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         >
           <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{
-              background: "#1a1a1a",
-              border: "2px solid rgba(255,217,0,0.2)",
-            }}
-          >
-            <span
-              className="font-heading text-xs tracking-[0.2em] uppercase"
-              style={{ color: "rgba(255,217,0,0.35)" }}
-            >
-              image coming
-            </span>
-          </div>
+            className="absolute inset-0"
+            style={{ background: "#1a1a1a" }}
+          />
           <img
             src={service.image}
             alt={service.title}
@@ -151,7 +100,7 @@ function ServiceRow({
       />
 
       {/* Row content */}
-      <div className="relative flex items-center px-6 md:px-24 py-8 md:py-10 gap-8">
+      <div className="relative flex items-center px-6 md:px-24 gap-8" style={{ height: "135px" }}>
         <h3
           className="flex-1 uppercase leading-none"
           style={{
@@ -232,28 +181,18 @@ export default function Services() {
       id="services"
       ref={ref}
       className="relative"
-      style={{ background: "#FFD900" }}
+      style={{ background: "#FFD900", paddingBottom: "125px" }}
     >
-      <div className="px-6 md:px-24 pt-24 pb-16">
+      <div className="px-6 md:px-24 pt-24 pb-10">
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5 }}
-          className="font-heading text-xs tracking-[0.3em] uppercase mb-6"
+          className="font-heading text-base tracking-normal uppercase mb-[24px]"
           style={{ color: "rgba(0,0,0,0.5)" }}
         >
           services
         </motion.p>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 28 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.1, duration: 0.8 }}
-          className="font-heading font-bold"
-          style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)", color: "#0a0a0a" }}
-        >
-          Where Birdie Builds Nests
-        </motion.h2>
       </div>
 
       <div style={{ borderTop: "2px solid #0a0a0a" }}>
@@ -274,16 +213,16 @@ export default function Services() {
         initial={{ opacity: 0 }}
         animate={inView ? { opacity: 1 } : {}}
         transition={{ delay: 0.7, duration: 0.8 }}
-        className="py-8 border-t border-b"
-        style={{ borderColor: "#0a0a0a", borderWidth: "2px" }}
+        className="py-8"
+        style={{  }}
       >
         <div className="marquee-viewport">
           <div className="marquee-track">
             {marqueeItems.map((item, i) => (
               <span
                 key={i}
-                className="font-heading font-semibold text-2xl md:text-3xl tracking-wide shrink-0 px-10"
-                style={{ color: "#0a0a0a" }}
+                className="font-heading font-semibold tracking-wide shrink-0 px-6 md:px-10"
+                style={{ fontSize: "clamp(35px, 3.5vw, 50px)", color: "#0a0a0a" }}
               >
                 {item}
                 <span className="ml-10 opacity-30">×</span>

@@ -91,13 +91,13 @@ export default function Transition() {
         className="absolute inset-0 flex flex-col items-center justify-center z-10 opacity-0"
       >
         <p
-          className="font-heading text-xs tracking-[0.3em] uppercase mb-6"
+          className="font-heading text-base tracking-normal uppercase mb-[24px]"
           style={{ color: "rgba(255,217,0,0.45)" }}
         >
           Portfolio · {new Date().getFullYear()}
         </p>
         <h2
-          className="font-hero leading-none uppercase text-center"
+          className="font-heading font-bold leading-none uppercase text-center"
           style={{
             fontSize: "clamp(3rem, 9vw, 9rem)",
             letterSpacing: "0.02em",

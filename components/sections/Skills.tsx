@@ -3,30 +3,10 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import { siteConfig } from "@/content.config";
 
-const coreAbilities = [
-  "Front-End Development",
-  "UI Animation",
-  "Creative Engineering",
-  "Full-Stack Apps",
-  "API Development",
-  "AI Integration",
-];
-
-const techGroups = [
-  {
-    label: "Frontend",
-    items: ["React", "Next.js", "GSAP", "Framer Motion", "Tailwind CSS"],
-  },
-  {
-    label: "Backend & Infra",
-    items: ["Node.js", ".NET", "Python", "C#", "Docker"],
-  },
-  {
-    label: "Data & Tools",
-    items: ["PostgreSQL", "MySQL", "Jira", "Git", "UiPath"],
-  },
-];
+const { skills: skillsConfig } = siteConfig;
+const { coreAbilities, techGroups } = skillsConfig;
 
 export default function Skills() {
   const ref = useRef<HTMLDivElement>(null);
@@ -45,7 +25,7 @@ export default function Skills() {
           initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="font-heading text-xs tracking-[0.3em] uppercase mb-4 flex items-center gap-3"
+          className="font-heading text-base tracking-normal uppercase mb-[24px] flex items-center gap-3"
           style={{ color: "#FFCC00" }}
         >
           <span className="w-6 h-px bg-[#FFCC00]" />
@@ -57,9 +37,9 @@ export default function Skills() {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.1, duration: 0.8 }}
           className="font-heading font-bold mb-16 text-white"
-          style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)" }}
+          style={{ fontSize: "clamp(35px, 2.8vw + 24.5px, 60px)" }}
         >
-          Tools in Birdie's Sky
+          {skillsConfig.sectionHeading}
         </motion.h2>
 
         {/* Core abilities */}
@@ -147,8 +127,7 @@ export default function Skills() {
           className="mt-16 font-body text-sm leading-relaxed max-w-xl"
           style={{ color: "#888888" }}
         >
-          These are the tools that help Birdie — and me — build, explore, and
-          create with confidence.
+          {skillsConfig.tagline}
         </motion.p>
       </div>
     </section>

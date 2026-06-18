@@ -1,44 +1,30 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import SmoothScroll from "@/components/SmoothScroll";
 
-const sohne = localFont({
+const termina = localFont({
   src: [
     {
-      path: "../public/fonts/TestSohne-Dreiviertelfett-BF663d89ccc5f66.otf",
-      weight: "700",
+      path: "../public/fonts/TerminaTest-Heavy.otf",
+      weight: "100 900",
       style: "normal",
-    },
-    {
-      path: "../public/fonts/TestSohne-DreiviertelfettKursiv-BF663d89cd2f687.otf",
-      weight: "700",
-      style: "italic",
-    },
-    {
-      path: "../public/fonts/TestSohne-Kraftig-BF663d89cd37e26.otf",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/TestSohne-KraftigKursiv-BF663d89cd2bd4b.otf",
-      weight: "500",
-      style: "italic",
     },
   ],
   variable: "--font-hero",
   display: "swap",
+  preload: true,
+  fallback: ["Impact", "Arial Black", "sans-serif"],
 });
 
-const montreal = localFont({
+const grotesk = localFont({
   src: [
-    { path: "../public/fonts/NeueMontreal-Light.otf",        weight: "300", style: "normal" },
-    { path: "../public/fonts/NeueMontreal-LightItalic.otf",  weight: "300", style: "italic" },
-    { path: "../public/fonts/NeueMontreal-Regular.otf",      weight: "400", style: "normal" },
-    { path: "../public/fonts/NeueMontreal-Italic.otf",       weight: "400", style: "italic" },
-    { path: "../public/fonts/NeueMontreal-Medium.otf",       weight: "500", style: "normal" },
-    { path: "../public/fonts/NeueMontreal-MediumItalic.otf", weight: "500", style: "italic" },
-    { path: "../public/fonts/NeueMontreal-Bold.otf",         weight: "700", style: "normal" },
-    { path: "../public/fonts/NeueMontreal-BoldItalic.otf",   weight: "700", style: "italic" },
+    { path: "../public/fonts/neuehaasgrottext-55roman-trial.otf",       weight: "400", style: "normal" },
+    { path: "../public/fonts/neuehaasgrottext-56italic-trial.otf",      weight: "400", style: "italic" },
+    { path: "../public/fonts/neuehaasgrottext-65medium-trial.otf",      weight: "500", style: "normal" },
+    { path: "../public/fonts/neuehaasgrottext-66mediumitalic-trial.otf",weight: "500", style: "italic" },
+    { path: "../public/fonts/neuehaasgrottext-75bold-trial.otf",        weight: "700", style: "normal" },
+    { path: "../public/fonts/neuehaasgrottext-76bolditalic-trial.otf",  weight: "700", style: "italic" },
   ],
   variable: "--font-body",
   display: "swap",
@@ -56,9 +42,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`scroll-smooth ${sohne.variable} ${montreal.variable}`}>
+    <html lang="en" className={`scroll-smooth ${termina.variable} ${grotesk.variable}`}>
       <body className="font-body antialiased">
-        {children}
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

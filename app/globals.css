@@ -18,17 +18,20 @@
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden; /* propagates to viewport — no horizontal scroll without blocking sticky */
 }
 
 body {
   background: #FFD900;
   color: #0a0a0a;
   font-family: var(--font-body), sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip ≠ hidden: doesn't create a scroll container, so CSS sticky works */
 }
 
 /* scrollbar */
@@ -68,19 +71,15 @@ body {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-left 28s linear infinite;
+  animation: marquee-left 20s linear infinite;
 }
 
 .marquee-track-reverse {
   display: flex;
   width: max-content;
-  animation: marquee-right 32s linear infinite;
+  animation: marquee-right 24s linear infinite;
 }
 
-.marquee-track:hover,
-.marquee-track-reverse:hover {
-  animation-play-state: paused;
-}
 
 @layer utilities {
   .text-balance {

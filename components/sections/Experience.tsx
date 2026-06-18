@@ -2,33 +2,10 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { siteConfig } from "@/content.config";
 
-const experiences = [
-  {
-    role: "Software Engineer Intern",
-    company: "INVOS Global",
-    period: "May 2025 – Jan 2026",
-    bullets: [
-      "Built interactive web experiences using GSAP and Framer Motion",
-      "Developed AI tools including a Data Analyst Agent handling 10M+ rows",
-      "Built 10+ responsive applications with Next.js & Tailwind",
-      "Integrated RAG-based chatbots improving accuracy by 30%",
-      "Represented the company at Disrupt Asia 2025",
-    ],
-  },
-  {
-    role: "Quality Tester Intern",
-    company: "R-Logic International — Singapore",
-    period: "May 2025 – Jan 2026",
-    bullets: [
-      "Conducted daily quality inspections on 100+ Lenovo devices, ensuring 100% compliance with quality standards",
-      "Increased testing efficiency by 100% within 3 months by mastering 5 new diagnostic tools",
-      "Tested 12,000+ units, reducing repeated cases by 30%",
-      "Collaborated with supervisors to improve quality assurance methods, boosting check accuracy by 20%",
-      "Contributed to bi-weekly performance reviews, helping increase team productivity by 16%",
-    ],
-  },
-];
+const { experience: experienceConfig } = siteConfig;
+const experiences = experienceConfig.items;
 
 export default function Experience() {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,12 +18,12 @@ export default function Experience() {
       className="relative section-padding"
       style={{ background: "#0a0a0a" }}
     >
-      <div className="max-w-6xl mx-auto">
+      <div>
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5 }}
-          className="font-heading text-xs tracking-[0.3em] uppercase mb-8"
+          className="font-heading text-base tracking-normal uppercase mb-[24px]"
           style={{ color: "rgba(255,255,255,0.35)" }}
         >
           experience
@@ -57,9 +34,9 @@ export default function Experience() {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.1, duration: 0.8 }}
           className="font-heading font-bold mb-20 text-white"
-          style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)" }}
+          style={{ fontSize: "clamp(35px, 2.8vw + 24.5px, 60px)" }}
         >
-          Flight Log
+          {experienceConfig.sectionHeading}
         </motion.h2>
 
         <div className="space-y-20">
@@ -74,11 +51,11 @@ export default function Experience() {
               <div>
                 <p
                   className="font-body text-xs tracking-widest uppercase mb-2"
-                  style={{ color: "rgba(255,217,0,0.65)" }}
+                  style={{ color: "rgba(255,255,255,0.45)" }}
                 >
                   {exp.period}
                 </p>
-                <h3 className="font-heading font-bold text-xl mb-1 text-white">
+                <h3 className="font-heading font-bold mb-1 text-white" style={{ fontSize: "25px" }}>
                   {exp.role}
                 </h3>
                 <p className="font-body text-sm" style={{ color: "rgba(255,255,255,0.45)" }}>
@@ -100,7 +77,7 @@ export default function Experience() {
                       />
                       <span
                         className="font-body text-base leading-relaxed"
-                        style={{ color: "rgba(255,255,255,0.6)" }}
+                        style={{ color: "rgba(255,255,255,0.85)" }}
                       >
                         {bullet}
                       </span>

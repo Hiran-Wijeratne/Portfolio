@@ -24,11 +24,13 @@ function Branch({
   bX,
   bY,
   onDone,
+  scale = 1,
 }: {
   breaking: boolean;
   bX: number;
   bY: number;
   onDone: () => void;
+  scale?: number;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -43,25 +45,26 @@ function Branch({
   ]), []);
 
   const upperCurve = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 0.0,  0.0,  0.0),
-    new THREE.Vector3( 0.2,  0.5,  0.04),
-    new THREE.Vector3( 0.5,  1.1, -0.02),
-    new THREE.Vector3( 0.7,  1.8,  0.03),
-    new THREE.Vector3( 0.8,  2.3,  0.0),
+    new THREE.Vector3( 1.2,  0.0,  0.0),
+    new THREE.Vector3( 1.4,  0.3,  0.04),
+    new THREE.Vector3( 1.7,  0.65, -0.02),
+    new THREE.Vector3( 1.9,  1.05,  0.03),
+    new THREE.Vector3( 2.0,  1.35,  0.0),
   ]), []);
 
   const lowerCurve = useMemo(() => new THREE.CatmullRomCurve3([
     new THREE.Vector3( 1.4,  0.0,  0.0),
-    new THREE.Vector3( 1.9, -0.4,  0.03),
-    new THREE.Vector3( 2.5, -0.9, -0.02),
+    new THREE.Vector3( 1.75, -0.22,  0.02),
+    new THREE.Vector3( 2.1, -0.58, -0.02),
+    new THREE.Vector3( 2.5, -0.97,  0.01),
     new THREE.Vector3( 2.9, -1.3,  0.02),
   ]), []);
 
   const twigCurve = useMemo(() => new THREE.CatmullRomCurve3([
     new THREE.Vector3(-1.2,  0.0,  0.0),
-    new THREE.Vector3(-1.7,  0.35, -0.02),
-    new THREE.Vector3(-2.1,  0.65,  0.02),
-    new THREE.Vector3(-2.4,  0.85,  0.0),
+    new THREE.Vector3(-1.7, -0.35, -0.02),
+    new THREE.Vector3(-2.1, -0.65,  0.02),
+    new THREE.Vector3(-2.4, -0.85,  0.0),
   ]), []);
 
   const branchMat = useMemo(() => new THREE.MeshStandardMaterial({
@@ -74,7 +77,7 @@ function Branch({
     if (!groupRef.current) return;
     groupRef.current.scale.set(0, 0, 0);
     gsap.to(groupRef.current.scale, {
-      x: 1, y: 1, z: 1,
+      x: scale, y: scale, z: scale,
       duration: 0.7,
       ease: "back.out(1.3)",
       delay: 0.1,
@@ -118,17 +121,17 @@ function Branch({
 
       {/* Upper sub-branch — originates from main trunk */}
       <mesh castShadow>
-        <tubeGeometry args={[upperCurve, 30, 0.17, 10, false]} />
+        <tubeGeometry args={[upperCurve, 30, 0.09, 10, false]} />
         <primitive object={branchMat} attach="material" />
       </mesh>
-      <mesh castShadow position={[0.8, 2.3, 0.0]}>
-        <sphereGeometry args={[0.14, 10, 8]} />
+      <mesh castShadow position={[2.0, 1.35, 0.0]}>
+        <sphereGeometry args={[0.07, 10, 8]} />
         <primitive object={branchMat} attach="material" />
       </mesh>
 
       {/* Lower sub-branch */}
       <mesh castShadow>
-        <tubeGeometry args={[lowerCurve, 24, 0.14, 10, false]} />
+        <tubeGeometry args={[lowerCurve, 40, 0.14, 10, false]} />
         <primitive object={branchMat} attach="material" />
       </mesh>
       <mesh castShadow position={[2.9, -1.3, 0.02]}>
@@ -141,7 +144,7 @@ function Branch({
         <tubeGeometry args={[twigCurve, 18, 0.08, 8, false]} />
         <primitive object={branchMat} attach="material" />
       </mesh>
-      <mesh castShadow position={[-2.4, 0.85, 0.0]}>
+      <mesh castShadow position={[-2.4, -0.85, 0.0]}>
         <sphereGeometry args={[0.07, 8, 6]} />
         <primitive object={branchMat} attach="material" />
       </mesh>
@@ -230,27 +233,40 @@ function BirdActor({
 
 // ── Ground shadow (gradient blob that follows the bird) ───────
 
-function GroundShadow({ posRef, floorY, phase }: {
+function GroundShadow({ posRef, floorY, phase, shadowScale, shadowYOffset = 0 }: {
   posRef: MutableRefObject<PosTarget>;
   floorY: number;
   phase: BirdPhase;
+  shadowScale: number;
+  shadowYOffset?: number;
 }) {
   const meshRef = useRef<THREE.Mesh>(null);
 
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width  = 256;
-    canvas.height = 64;
-    const ctx  = canvas.getContext("2d")!;
-    // Wide flat ellipse gradient — mimics floor shadow viewed from front
-    const grad = ctx.createRadialGradient(128, 32, 0, 128, 32, 118);
-    grad.addColorStop(0,    "rgba(0,0,0,1.0)");
-    grad.addColorStop(0.45, "rgba(0,0,0,0.55)");
-    grad.addColorStop(1,    "rgba(0,0,0,0)");
-    ctx.fillStyle = grad;
-    ctx.scale(1, 0.25); // squish into flat oval
-    ctx.arc(128, 128, 118, 0, Math.PI * 2);
-    ctx.fill();
+    canvas.width  = 760;
+    canvas.height = 290;
+    const ctx = canvas.getContext("2d")!;
+
+    const drawFootShadow = (cx: number, cy: number) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, 0.34);
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 210);
+      grad.addColorStop(0,    "rgba(0,0,0,0.85)");
+      grad.addColorStop(0.25, "rgba(0,0,0,0.62)");
+      grad.addColorStop(0.52, "rgba(0,0,0,0.28)");
+      grad.addColorStop(0.78, "rgba(0,0,0,0.07)");
+      grad.addColorStop(1,    "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 210, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    drawFootShadow(320, 145); // left foot
+    drawFootShadow(440, 145); // right foot
     return new THREE.CanvasTexture(canvas);
   }, []);
 
@@ -279,8 +295,8 @@ function GroundShadow({ posRef, floorY, phase }: {
 
   return (
     // Flat oval right at the bird's feet — faces camera, very short height
-    <mesh ref={meshRef} position={[0, floorY - 0.15, 1]}>
-      <planeGeometry args={[6.5, 0.85]} />
+    <mesh ref={meshRef} position={[0, floorY - 0.15 + shadowYOffset, -1]}>
+      <planeGeometry args={[8.5 * shadowScale, 3.4 * shadowScale]} />
       <meshBasicMaterial map={texture} transparent depthWrite={false} />
     </mesh>
   );
@@ -298,6 +314,9 @@ function SceneContents({
   floorY,
   setBranchGone,
   legTuckedRef,
+  shadowScale,
+  shadowYOffset,
+  branchScale,
 }: {
   posRef: MutableRefObject<PosTarget>;
   birdPhase: BirdPhase;
@@ -308,6 +327,9 @@ function SceneContents({
   floorY: number;
   setBranchGone: (v: boolean) => void;
   legTuckedRef: MutableRefObject<number>;
+  shadowScale: number;
+  shadowYOffset: number;
+  branchScale: number;
 }) {
   return (
     <>
@@ -327,7 +349,7 @@ function SceneContents({
       {/* Ambient — prevents absolute-black shadows */}
       <ambientLight intensity={0.4} color="#d8e8ff" />
 
-      <GroundShadow posRef={posRef} floorY={floorY} phase={birdPhase} />
+      <GroundShadow posRef={posRef} floorY={floorY} phase={birdPhase} shadowScale={shadowScale} shadowYOffset={shadowYOffset} />
       <BirdActor posRef={posRef} phase={birdPhase} legTuckedRef={legTuckedRef} />
 
       {showBranch && !branchGone && (
@@ -353,6 +375,7 @@ function SceneContents({
             bX={branchPos.x}
             bY={branchPos.y}
             onDone={() => setBranchGone(true)}
+            scale={branchScale}
           />
         </>
       )}
@@ -499,12 +522,12 @@ export default function BirdScene() {
         // ease-in-out so descent feels weighted
         const ep  = p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
 
-        posRef.current.x     = lerp(heroEndX, bX - 2.4, p * p * p); // ease-in cubic — slow leftward drift
+        posRef.current.x     = lerp(heroEndX, bX - 0.4, p * p * p); // ease-in cubic — slow leftward drift
         posRef.current.y     = lerp(heroEndY, bY + 0.18, ep); // sit on branch
         posRef.current.rotZ  = lerp(0, -0.10, Math.sin(p * Math.PI));
         posRef.current.rotX  = 0;
         posRef.current.rotY  = lerp(Math.PI, 0, ep);
-        posRef.current.scale = lerp(1.0, 0.92, p);
+        posRef.current.scale = lerp(1.0, 0.75, p);
         // Legs start tucked, unfold as bird settles onto branch
         legTuckedRef.current = Math.max(0, 1 - ep * 1.4);
         setPhase(p < 0.92 ? "landing" : "perched");
@@ -514,12 +537,12 @@ export default function BirdScene() {
       // ── Perched: fully on the branch ─────────────────────────────
       if (sy < BREAK_START) {
         if (birdGoneRef.current) return;
-        posRef.current.x     = bX - 2.4;
+        posRef.current.x     = bX - 0.4;
         posRef.current.y     = bY + 0.18;
         posRef.current.rotX  = 0;
         posRef.current.rotY  = 0;
         posRef.current.rotZ  = 0;
-        posRef.current.scale = 0.92;
+        posRef.current.scale = 0.75;
         legTuckedRef.current = 0;
         setPhase("perched");
         return;
@@ -553,7 +576,8 @@ export default function BirdScene() {
         const baselineY = marker.getBoundingClientRect().bottom;
         heroH1.removeChild(marker);
 
-        const textBottomY = -(baselineY - vh / 2) / 80 - 0.4;
+        const mobileRise = window.innerWidth < 768 ? 40 / 80 : window.innerWidth < 1024 ? 30 / 80 : 0;
+        const textBottomY = -(baselineY - vh / 2) / 80 - 0.4 - 30 / 80 + mobileRise;
         heroStartY = textBottomY;
         heroEndY   = textBottomY;
         posRef.current.y = textBottomY;
@@ -598,8 +622,10 @@ export default function BirdScene() {
     };
   }, [branchPos]);
 
+  if (birdPhase === "gone") return null;
+
   return (
-    <div className="fixed inset-0 z-10 pointer-events-none">
+    <div className="fixed inset-0 z-30 pointer-events-none">
       <Canvas shadows style={{ pointerEvents: "none" }}>
         <SceneContents
           posRef={posRef}
@@ -611,6 +637,9 @@ export default function BirdScene() {
           floorY={floorY}
           setBranchGone={setBranchGone}
           legTuckedRef={legTuckedRef}
+          shadowScale={typeof window !== "undefined" && window.innerWidth < 768 ? 0.32 : 1.0}
+          shadowYOffset={typeof window !== "undefined" && window.innerWidth < 768 ? 0.3 : 0}
+          branchScale={typeof window !== "undefined" && window.innerWidth < 768 ? 0.5 : 1.0}
         />
       </Canvas>
     </div>
